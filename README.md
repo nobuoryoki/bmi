@@ -2,9 +2,20 @@
 
 身長と体重からBMI（Body Mass Index）を計算できる、シンプルな日本語Webページです。
 
+## ファイル構成
+
+```text
+.
+├── index.html  # ページの構造
+├── style.css   # レイアウトとデザイン
+└── script.js   # BMIの計算と判定処理
+```
+
+`index.html` は `style.css` と `script.js` を読み込むため、3ファイルは同じフォルダに置いてください。
+
 ## 使い方
 
-1. [index.html](./index.html) をWebブラウザで開きます。
+1. [index.html](./index.html) を、`style.css` と `script.js` がある状態でWebブラウザから開きます。
 2. 身長をcm、体重をkgで入力します。
 3. 「BMIを計算する」を押すと、BMI値と体重区分が表示されます。
 
