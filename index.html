@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="身長と体重からBMIを計算する無料ツール" />
+    <title>BMIチェッカー</title>
+    <style>
+      :root {
+        --ink: #17352f;
+        --muted: #67807a;
+        --paper: #fffdf8;
+        --accent: #267b69;
+        --accent-deep: #155b4c;
+        --line: #dce8e2;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+        background: #ecf5ef;
+        background-image: radial-gradient(circle at 88% 9%, #d3eee1 0, #d3eee100 25rem), radial-gradient(circle at 7% 95%, #f9e5b9 0, #f9e5b900 22rem);
+      }
+
+      main { width: min(100% - 32px, 900px); margin: 0 auto; padding: 56px 0 44px; }
+      header { text-align: center; margin-bottom: 34px; }
+      .eyebrow { color: var(--accent); font-size: .8rem; font-weight: 750; letter-spacing: .14em; margin: 0 0 10px; }
+      h1 { font-size: clamp(2rem, 7vw, 3.4rem); letter-spacing: -.05em; margin: 0; }
+      .lead { color: var(--muted); margin: 14px 0 0; font-size: 1rem; }
+
+      .calculator {
+        background: rgba(255, 253, 248, .88);
+        border: 1px solid rgba(255,255,255,.8);
+        box-shadow: 0 18px 55px rgba(43, 82, 67, .12);
+        border-radius: 24px;
+        padding: clamp(24px, 5vw, 44px);
+        backdrop-filter: blur(10px);
+      }
+      form { display: grid; gap: 20px; }
+      .fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      label { display: block; font-weight: 700; font-size: .95rem; }
+      .input-wrap { position: relative; margin-top: 8px; }
+      input {
+        width: 100%; appearance: textfield; border: 1.5px solid var(--line); border-radius: 12px;
+        background: #fff; color: var(--ink); padding: 15px 54px 15px 15px; font: inherit; font-size: 1.1rem;
+        outline: none; transition: border-color .18s, box-shadow .18s;
+      }
+      input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px #267b6920; }
+      .unit { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .9rem; }
+      button { border: 0; border-radius: 12px; background: var(--accent); color: #fff; padding: 16px; font: inherit; font-weight: 750; cursor: pointer; transition: background .18s, transform .18s; }
+      button:hover { background: var(--accent-deep); }
+      button:active { transform: translateY(1px); }
+      .error { min-height: 1.25em; color: #b5403d; font-size: .9rem; margin: -8px 0 0; }
+
+      .result { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 30px; text-align: center; }
+      .result[hidden] { display: none; }
+      .result-label { color: var(--muted); font-size: .9rem; margin: 0; }
+      .bmi-number { margin: 2px 0; font-size: clamp(3.7rem, 14vw, 5.8rem); font-weight: 800; line-height: 1; letter-spacing: -.07em; color: var(--accent-deep); }
+      .status { margin: 12px 0 0; font-weight: 750; font-size: 1.1rem; }
+      .note { color: var(--muted); font-size: .84rem; margin: 8px 0 0; }
+      .scale { position: relative; display: grid; grid-template-columns: 18.5fr 6.5fr 5fr 10fr; height: 11px; margin: 28px auto 10px; overflow: hidden; border-radius: 99px; max-width: 520px; }
+      .scale span:nth-child(1) { background:#91c8e9; } .scale span:nth-child(2) { background:#7fcaa7; } .scale span:nth-child(3) { background:#f4cf68; } .scale span:nth-child(4) { background:#ed9b82; }
+      .marker { position: absolute; top: -6px; width: 4px; height: 23px; background: var(--ink); border-radius: 99px; transform: translateX(-50%); transition: left .3s ease; }
+      .legend { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .73rem; max-width: 520px; margin: 0 auto; }
+
+      .reference { margin: 24px auto 0; max-width: 660px; color: var(--muted); font-size: .84rem; line-height: 1.7; }
+      .reference strong { color: var(--ink); }
+      footer { color: var(--muted); text-align: center; font-size: .75rem; margin-top: 30px; }
+      @media (max-width: 520px) { main { padding-top: 38px; } .fields { grid-template-columns: 1fr; gap: 14px; } .calculator { border-radius: 20px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">HEALTH TOOL</p>
+        <h1>BMIチェッカー</h1>
+        <p class="lead">身長と体重を入力するだけで、BMIをすぐに確認できます。</p>
+      </header>
+
+      <section class="calculator" aria-labelledby="calculator-title">
+        <h2 id="calculator-title" style="position:absolute;clip:rect(0,0,0,0)">BMI計算</h2>
+        <form id="bmi-form" novalidate>
+          <div class="fields">
+            <label>身長
+              <div class="input-wrap"><input id="height" type="number" inputmode="decimal" min="50" max="300" step="0.1" placeholder="例：170" required /><span class="unit">cm</span></div>
+            </label>
+            <label>体重
+              <div class="input-wrap"><input id="weight" type="number" inputmode="decimal" min="10" max="500" step="0.1" placeholder="例：65" required /><span class="unit">kg</span></div>
+            </label>
+          </div>
+          <p class="error" id="error" role="alert" aria-live="polite"></p>
+          <button type="submit">BMIを計算する</button>
+        </form>
+
+        <div class="result" id="result" hidden aria-live="polite">
+          <p class="result-label">あなたのBMI</p>
+          <p class="bmi-number" id="bmi-value">--</p>
+          <p class="status" id="status"></p>
+          <p class="note">BMI ＝ 体重(kg) ÷ 身長(m)²</p>
+          <div class="scale" aria-hidden="true"><span></span><span></span><span></span><span></span><i class="marker" id="marker"></i></div>
+          <div class="legend"><span>低体重<br>18.5未満</span><span>普通<br>18.5〜25未満</span><span>肥満(1度)<br>25〜30未満</span><span>肥満(2度以上)<br>30以上</span></div>
+        </div>
+      </section>
+
+      <p class="reference"><strong>判定の目安（成人）</strong><br>日本肥満学会の基準では、BMI 18.5未満は「低体重」、18.5以上25未満は「普通体重」、25以上は「肥満」とされます。健康状態の評価はBMIだけで決めず、気になる場合は医療専門家にご相談ください。</p>
+      <footer>このページは健康状態の診断を目的としたものではありません。</footer>
+    </main>
+    <script>
+      const form = document.querySelector('#bmi-form');
+      const height = document.querySelector('#height');
+      const weight = document.querySelector('#weight');
+      const result = document.querySelector('#result');
+      const error = document.querySelector('#error');
+      const bmiValue = document.querySelector('#bmi-value');
+      const status = document.querySelector('#status');
+      const marker = document.querySelector('#marker');
+
+      const getStatus = (bmi) => {
+        if (bmi < 18.5) return ['低体重（やせ）', '#397eae'];
+        if (bmi < 25) return ['普通体重', '#267b69'];
+        if (bmi < 30) return ['肥満（1度）', '#b27613'];
+        if (bmi < 35) return ['肥満（2度）', '#b95741'];
+        if (bmi < 40) return ['肥満（3度）', '#a8443a'];
+        return ['肥満（4度）', '#8d3030'];
+      };
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const heightCm = Number(height.value);
+        const weightKg = Number(weight.value);
+        if (!heightCm || !weightKg || heightCm < 50 || heightCm > 300 || weightKg < 10 || weightKg > 500) {
+          error.textContent = '身長（50〜300cm）と体重（10〜500kg）を正しく入力してください。';
+          result.hidden = true;
+          return;
+        }
+        error.textContent = '';
+        const bmi = weightKg / Math.pow(heightCm / 100, 2);
+        const [label, color] = getStatus(bmi);
+        bmiValue.textContent = bmi.toFixed(1);
+        bmiValue.style.color = color;
+        status.textContent = label;
+        status.style.color = color;
+        marker.style.left = `${Math.max(0, Math.min(100, (bmi / 40) * 100))}%`;
+        result.hidden = false;
+      });
+    </script>
+  </body>
+</html>
